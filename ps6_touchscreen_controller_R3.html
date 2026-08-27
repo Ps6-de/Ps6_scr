@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>PS6 Touchscreen Controller - R3</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#202938,#070a10 75%);font-family:Arial;color:white}
+.controller{position:relative;width:98vw;height:96dvh;max-width:900px;max-height:560px;border-radius:12vw;background:linear-gradient(145deg,#252c39,#0d1119);border:2px solid #3b4350;box-shadow:0 22px 55px #000b,inset 0 2px 3px #ffffff22}
+.screen{position:absolute;left:50%;top:6%;transform:translateX(-50%);width:43%;height:27%;border-radius:18px;background:#030509;border:3px solid #4a5362;display:grid;place-items:center;overflow:hidden;touch-action:none}
+.screen span{font-size:clamp(10px,2.1vw,20px);letter-spacing:3px;color:#bdc9dc}
+.shoulder{position:absolute;top:2.5%;width:10%;height:7%;border:0;border-radius:14px;background:#1b2029;color:#cbd5e4;font-weight:bold;cursor:pointer}
+.l2{left:10%}.l1{left:21%}.r1{right:21%}.r2{right:10%}
+.stick{position:absolute;width:clamp(60px,12vw,105px);height:clamp(60px,12vw,105px);border-radius:50%;background:radial-gradient(circle at 35% 30%,#3b4351,#0b0e15);border:3px solid #505866;box-shadow:inset 0 7px 16px #000,0 6px 12px #0009;touch-action:none;cursor:grab}
+.stick:after{content:"";position:absolute;inset:25%;border-radius:50%;background:#171c25;border:2px solid #69717e;pointer-events:none}
+.stick.left{left:24%;top:52%}.stick.right{right:24%;top:52%}
+.dpad{position:absolute;left:5%;top:51%;width:clamp(65px,15vw,105px);height:clamp(65px,15vw,105px)}
+.dpad button,.face button{position:absolute;border:0;color:#dce5f3;background:#1b2029;box-shadow:0 4px 8px #0009;font-weight:bold;cursor:pointer}
+.dpad .up,.dpad .down{left:33%;width:35%;height:51%}.dpad .up{top:0}.dpad .down{bottom:0}
+.dpad .left,.dpad .right{top:33%;height:35%;width:51%}.dpad .left{left:0}.dpad .right{right:0}
+.face{position:absolute;right:5%;top:49%;width:clamp(80px,18vw,125px);height:clamp(80px,18vw,125px)}
+.face button{width:38%;height:38%;border-radius:50%}.triangle{left:31%;top:0}.square{left:0;top:31%}.circle{right:0;top:31%}.cross{left:31%;bottom:0}
+.small{position:absolute;top:39%;width:clamp(42px,8vw,58px);height:24px;border:0;border-radius:15px;background:#171c24;color:#b9c4d4}.share{left:32%}.options{right:32%}
+.home{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);width:clamp(34px,7vw,48px);height:clamp(34px,7vw,48px);border-radius:50%;border:2px solid #606a78;background:#121722;color:#7fd8ff}
+.status{position:absolute;top:38%;left:50%;transform:translateX(-50%);font-size:clamp(9px,2vw,14px);color:#8491a5;white-space:nowrap}
+button:active{filter:brightness(1.4)}
+</style>
+</head>
+<body>
+<div class="controller">
+<button class="shoulder l2">L2</button><button class="shoulder l1">L1</button>
+<button class="shoulder r1">R1</button><button class="shoulder r2">R2</button>
+<div class="screen"><span>TOUCHSCREEN</span></div>
+<div class="status" id="status">Drag R3 in any direction</div>
+<div class="dpad"><button class="up">▲</button><button class="down">▼</button><button class="left">◀</button><button class="right">▶</button></div>
+<div class="stick left" id="l3"></div>
+<div class="stick right" id="r3"></div>
+<div class="face"><button class="triangle">△</button><button class="square">□</button><button class="circle">○</button><button class="cross">×</button></div>
+<button class="small share">☰</button><button class="small options">⋮</button><button class="home">PS</button>
+</div>
+<script>
+const status=document.getElementById("status");
+
+function makeStick(id,name){
+ const stick=document.getElementById(id);
+ let drag=false,cx=0,cy=0,maxMove=0;
+
+ stick.addEventListener("pointerdown",e=>{
+   drag=true;
+   stick.setPointerCapture(e.pointerId);
+   const b=stick.getBoundingClientRect();
+   cx=b.left+b.width/2; cy=b.top+b.height/2; maxMove=b.width*.32;
+ });
+
+ stick.addEventListener("pointermove",e=>{
+   if(!drag)return;
+   let dx=e.clientX-cx,dy=e.clientY-cy,d=Math.hypot(dx,dy);
+   if(d>maxMove){dx=dx/d*maxMove;dy=dy/d*maxMove}
+   stick.style.transform=`translate(${dx}px,${dy}px)`;
+   const x=Math.round(dx/maxMove*100),y=Math.round(-dy/maxMove*100);
+   status.textContent=`${name}  X:${x}  Y:${y}`;
+ });
+
+ function release(){
+   drag=false;
+   stick.style.transform="translate(0,0)";
+   status.textContent=`Drag ${name} in any direction`;
+ }
+ stick.addEventListener("pointerup",release);
+ stick.addEventListener("pointercancel",release);
+}
+
+makeStick("l3","L3");
+makeStick("r3","R3");
+</script>
+</body>
+</html>
